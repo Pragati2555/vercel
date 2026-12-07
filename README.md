@@ -105,3 +105,4 @@ Firebase Phone Authentication can exchange a verified ID token for an eVijay Ads
 - Production launch still requires provider/setup work for SMS/OTP, Firebase push, secure media uploads, map tiles/live tracking, background location consent, deployment secrets and monitoring. A native Partner Android source scaffold is in `../PartnerAndroid/`, but it has not been built or device-tested.
 - Run backend JavaScript syntax checks with `node --check` per file. A live MongoDB integration test environment is not included in this repository.
 "# vercal-Backend" 
+"# Vercel-backend" 

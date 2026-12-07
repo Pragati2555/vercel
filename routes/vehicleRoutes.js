@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const controller = require('../controllers/vehicleController');
+const auth = require('../middleware/authMiddleware');
+const allow = require('../middleware/roleMiddleware');
+const requirePartner = require('../middleware/partnerMiddleware');
+const roles = ["super_admin", "operations_admin"];
+router.use(auth);
+router.get('/', allow('super_admin', 'operations_admin', 'support_staff', 'partner'), (req, res, next) => req.user.role === 'partner' ? requirePartner(req, res, next) : next(), controller.getAll);
+router.get('/:id', allow('super_admin', 'operations_admin', 'support_staff', 'partner'), (req, res, next) => req.user.role === 'partner' ? requirePartner(req, res, next) : next(), controller.getOne);
+router.post('/', allow(...roles), controller.create);
+router.put('/:id', allow(...roles), controller.update);
+router.delete('/:id', allow('super_admin'), controller.remove);
+module.exports = router;

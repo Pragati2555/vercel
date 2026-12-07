@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const controller = require('../controllers/clientUserController');
+const auth = require('../middleware/authMiddleware');
+const allow = require('../middleware/roleMiddleware');
+const roles = ["super_admin", "operations_admin"];
+const managementRoles = ["super_admin", "operations_admin", "client_owner"];
+router.use(auth);
+router.get('/', allow('super_admin', 'operations_admin', 'client_owner', 'campaign_manager', 'client_viewer'), controller.getAll);
+router.get('/:id', allow('super_admin', 'operations_admin', 'client_owner', 'campaign_manager', 'client_viewer'), controller.getOne);
+router.post('/', allow(...roles), controller.create);
+router.put('/:id', allow(...managementRoles), controller.update);
+router.delete('/:id', allow('super_admin', 'client_owner'), controller.remove);
+module.exports = router;

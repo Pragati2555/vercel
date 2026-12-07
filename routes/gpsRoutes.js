@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const controller = require('../controllers/gpsController');
+const auth = require('../middleware/authMiddleware');
+const allow = require('../middleware/roleMiddleware');
+const requirePartner = require('../middleware/partnerMiddleware');
+const roles = ["super_admin", "operations_admin"];
+router.use(auth);
+router.get('/', allow(...roles, 'client_owner', 'campaign_manager', 'client_viewer', 'partner'), (req, res, next) => req.user.role === 'partner' ? requirePartner(req, res, next) : next(), controller.getAll);
+router.get('/:id', allow(...roles, 'client_owner', 'campaign_manager', 'client_viewer', 'partner'), (req, res, next) => req.user.role === 'partner' ? requirePartner(req, res, next) : next(), controller.getOne);
+router.post('/', allow(...roles, 'partner'), (req, res, next) => req.user.role === 'partner' ? requirePartner(req, res, next) : next(), controller.create);
+router.put('/:id', allow(...roles), controller.update);
+router.delete('/:id', allow('super_admin'), controller.remove);
+module.exports = router;

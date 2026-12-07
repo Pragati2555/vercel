@@ -1,0 +1,12 @@
+const router = require('express').Router();
+const controller = require('../controllers/notificationController');
+const auth = require('../middleware/authMiddleware');
+const allow = require('../middleware/roleMiddleware');
+const roles = ["super_admin", "operations_admin", "finance_admin", "support_staff"];
+router.use(auth);
+router.get('/', allow(...roles, 'client_owner', 'campaign_manager', 'client_viewer', 'partner'), controller.getAll);
+router.get('/:id', allow(...roles, 'client_owner', 'campaign_manager', 'client_viewer', 'partner'), controller.getOne);
+router.post('/', allow(...roles), controller.create);
+router.put('/:id', allow(...roles), controller.update);
+router.delete('/:id', allow('super_admin'), controller.remove);
+module.exports = router;

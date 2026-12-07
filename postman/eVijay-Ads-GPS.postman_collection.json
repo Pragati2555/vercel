@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "eVijay Ads GPS",
+    "description": "Log in, read a vehicle ID, submit a GPS point and read the latest GPS records.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "email", "value": "" },
+    { "key": "password", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "vehicleId", "value": "" },
+    { "key": "latitude", "value": "28.6139" },
+    { "key": "longitude", "value": "77.2090" }
+  ],
+  "item": [
+    {
+      "name": "1. Login",
+      "request": {
+        "method": "POST",
+        "auth": { "type": "noauth" },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const response = pm.response.json();",
+              "if (response.success && response.token) pm.collectionVariables.set('token', response.token);",
+              "else pm.test('Login returns a token', function () { pm.expect(response.token).to.be.ok; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. List vehicles",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/vehicles?limit=100"
+      }
+    },
+    {
+      "name": "3. Send GPS point",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"latitude\": {{latitude}},\n  \"longitude\": {{longitude}},\n  \"accuracy\": 10,\n  \"speed\": 0\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/gps"
+      }
+    },
+    {
+      "name": "4. Read latest GPS points",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/gps?limit=20"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+const router = require('express').Router();
+const controller = require('../controllers/installationController');
+const auth = require('../middleware/authMiddleware');
+const allow = require('../middleware/roleMiddleware');
+const requirePartner = require('../middleware/partnerMiddleware');
+const uploadProfilePhoto = require('../middleware/profilePhotoUpload');
+const uploadEvidence = uploadProfilePhoto.create({ label: 'Evidence photo' });
+const roles = ['super_admin', 'operations_admin'];
+const partnerGuard = (req, res, next) => req.user.role === 'partner' ? requirePartner(req, res, next) : next();
+router.use(auth);
+router.get('/', allow('super_admin', 'operations_admin', 'finance_admin', 'client_owner', 'campaign_manager', 'client_viewer', 'partner'), partnerGuard, controller.getAll);
+router.get('/:id', allow('super_admin', 'operations_admin', 'finance_admin', 'client_owner', 'campaign_manager', 'client_viewer', 'partner'), partnerGuard, controller.getOne);
+router.post('/', allow(...roles, 'partner'), partnerGuard, uploadEvidence, controller.create);
+router.put('/:id', allow(...roles), controller.update);
+router.delete('/:id', allow('super_admin'), controller.remove);
+module.exports = router;
